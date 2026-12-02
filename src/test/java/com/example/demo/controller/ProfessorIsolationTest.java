@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.test.context.support.WithUserDetails;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -17,6 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -42,6 +44,28 @@ class ProfessorIsolationTest {
                         && a.getAssignedProfessor().getId().equals(noether))
                 .map(Applicant::getId)
                 .findFirst().orElseThrow();
+    }
+
+    private Long turingsApplicant() {
+        Long turing = idOf("turing@example.com");
+        Long existing = applicants.findAll().stream()
+                .filter(a -> a.getAssignedProfessor() != null
+                        && a.getAssignedProfessor().getId().equals(turing))
+                .map(Applicant::getId)
+                .findFirst().orElse(null);
+        if (existing != null) {
+            return existing;
+        }
+
+        Professor professor = professors.findAll().stream()
+                .filter(p -> p.getId().equals(turing))
+                .findFirst().orElseThrow();
+        Applicant applicant = new Applicant();
+        applicant.setFullName("Test Turing Applicant");
+        applicant.setEmail("turing-applicant-" + System.nanoTime() + "@example.com");
+        applicant.setDesiredResearchField("Computing");
+        ReflectionTestUtils.setField(applicant, "assignedProfessor", professor);
+        return applicants.save(applicant).getId();
     }
 
     @Test
@@ -126,5 +150,66 @@ class ProfessorIsolationTest {
     void adminCannotUseTheProfessorReviewPages() throws Exception {
         mvc.perform(get("/evaluations/" + idOf("noether@example.com")))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithUserDetails("turing@example.com")
+    void professorCanOpenTheirOwnApplicantPage() throws Exception {
+        mvc.perform(get("/evaluations/" + idOf("turing@example.com") + "/" + turingsApplicant()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Evaluations")));
+    }
+
+    @Test
+    @WithUserDetails("turing@example.com")
+    void professorCanSubmitAVerdictForTheirOwnApplicant() throws Exception {
+        mvc.perform(post("/evaluations/" + idOf("turing@example.com") + "/" + turingsApplicant())
+                        .param("decision", "DONT_RECOMMEND")
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/evaluations/" + idOf("turing@example.com")));
+    }
+
+    @Test
+    void anonymousUserIsSentToLoginForProfessorPages() throws Exception {
+        mvc.perform(get("/evaluations"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("**/login"));
+        mvc.perform(get("/professor/create"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("**/login"));
+    }
+
+    @Test
+    @WithUserDetails("turing@example.com")
+    void professorCannotAccessAnUnknownProfessorId() throws Exception {
+        mvc.perform(get("/evaluations/999999"))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/professor/999999/profile/edit"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/professor/999999/profile/edit").with(csrf()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithUserDetails("admin@example.com")
+    void adminCanCreateProfessorProfile() throws Exception {
+        mvc.perform(post("/professor/create")
+                        .param("name", "Dr. Ada Lovelace")
+                        .param("email", "lovelace@example.com")
+                        .param("researchFields", "Mathematics")
+                        .with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("/professor/*/profile/edit?created"));
+        boolean created = professors.findAll().stream()
+                .anyMatch(p -> p.getEmail().equals("lovelace@example.com"));
+        org.junit.jupiter.api.Assertions.assertTrue(created);
+    }
+
+    @Test
+    void accessDeniedPageIsPublicAndForbidden() throws Exception {
+        mvc.perform(get("/access-denied"))
+                .andExpect(status().isForbidden())
+                .andExpect(content().string(containsString("Access restricted")));
     }
 }
