@@ -72,6 +72,8 @@ class ProfessorIsolationTest {
         applicant.setDesiredResearchField("Computing");
         ReflectionTestUtils.setField(applicant, "assignedProfessor", professor);
         return applicants.save(applicant).getId();
+    }
+
     /** Returns a file id for the applicant, creating a test file if the seeder made none. */
     private Long fileOf(Long applicantId) {
         Applicant applicant = applicants.findById(applicantId).orElseThrow();
@@ -212,6 +214,9 @@ class ProfessorIsolationTest {
         mvc.perform(get("/professor/999999/profile/edit"))
                 .andExpect(status().isForbidden());
         mvc.perform(post("/professor/999999/profile/edit").with(csrf()))
+                .andExpect(status().isForbidden());
+    }
+
     @Transactional
     @WithUserDetails("noether@example.com")
     void assignedProfessorCanDownloadTheirApplicantsFile() throws Exception {
@@ -252,6 +257,8 @@ class ProfessorIsolationTest {
         mvc.perform(get("/access-denied"))
                 .andExpect(status().isForbidden())
                 .andExpect(content().string(containsString("Access restricted")));
+    }
+
     @Transactional
     @WithUserDetails("noether@example.com")
     void nonexistentFileIsNotFound() throws Exception {
