@@ -217,6 +217,7 @@ class ProfessorIsolationTest {
                 .andExpect(status().isForbidden());
     }
 
+    @Test
     @Transactional
     @WithUserDetails("noether@example.com")
     void assignedProfessorCanDownloadTheirApplicantsFile() throws Exception {
@@ -259,6 +260,7 @@ class ProfessorIsolationTest {
                 .andExpect(content().string(containsString("Access restricted")));
     }
 
+    @Test
     @Transactional
     @WithUserDetails("noether@example.com")
     void nonexistentFileIsNotFound() throws Exception {
