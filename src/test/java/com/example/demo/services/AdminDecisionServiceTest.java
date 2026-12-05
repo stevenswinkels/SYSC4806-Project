@@ -15,14 +15,16 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.argThat;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class AdminDecisionServiceTest {
 
     @Mock
     ApplicantRepository applicants;
+
+    @Mock
+    MailSenderService mailSender;
 
     @InjectMocks
     AdminDecisionService service;
@@ -31,6 +33,7 @@ class AdminDecisionServiceTest {
     void recordFinalDecisionSavesTheDecision() throws NotFoundException {
         Applicant applicant = new Applicant();
         when(applicants.findById(1L)).thenReturn(Optional.of(applicant));
+        when(applicants.save(applicant)).thenReturn(applicant);
 
         service.recordFinalDecision(1L, FinalDecision.ADMIT);
 
@@ -38,6 +41,7 @@ class AdminDecisionServiceTest {
         verify(applicants).save(applicant);
 
         assertEquals(ApplicationStatus.DECIDED, applicant.getStatus());
+        verify(mailSender).sendStatusUpdateFinalDecision(applicant);
     }
 
     @Test
@@ -46,6 +50,7 @@ class AdminDecisionServiceTest {
 
         assertThrows(NotFoundException.class,
                 () -> service.recordFinalDecision(9L, FinalDecision.ADMIT));
+        verifyNoInteractions(mailSender);
     }
 
     @Test

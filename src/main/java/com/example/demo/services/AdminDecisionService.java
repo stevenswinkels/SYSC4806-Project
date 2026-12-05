@@ -19,6 +19,9 @@ import java.util.Set;
 public class AdminDecisionService {
 
     @Autowired
+    private MailSenderService mailSender;
+
+    @Autowired
     private ApplicantRepository applicantRepository;
     @Autowired
     private EvaluationRepository evaluationRepository;
@@ -42,6 +45,7 @@ public class AdminDecisionService {
         Applicant applicant = getApplicant(appId);
         applicant.setFinalDecision(decision);
         applicant.setStatus(ApplicationStatus.DECIDED);
-        applicantRepository.save(applicant);
+        applicant = applicantRepository.save(applicant);
+        mailSender.sendStatusUpdateFinalDecision(applicant);
     }
 }
