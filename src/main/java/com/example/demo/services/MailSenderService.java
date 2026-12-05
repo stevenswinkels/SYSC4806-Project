@@ -1,5 +1,7 @@
 package com.example.demo.services;
 
+import com.example.demo.model.Applicant;
+import com.example.demo.model.FinalDecision;
 import com.example.demo.model.Professor;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -72,6 +74,34 @@ public class MailSenderService {
         String subject = "New Applications to Review";
         String msg = "Hello " + prof.getName() + ", click the link below to review your new applications";
         sendLink(prof.getEmail(), subject, msg, link);
+    }
+
+
+    /**
+     * Sends an email to the apllicant informing them of their new status.
+     * @param applicant the applicant whose status was recently updated by a prof
+     */
+    public void sendStatusUpdateFromProf(Applicant applicant) {
+        Context context = new Context();
+        context.setVariable("applicantName", applicant.getFullName());
+        context.setVariable("status", applicant.getStatus());
+
+        String htmlContent = templateEngine.process("email/status-updated-by-prof.html", context);
+
+        sendHTML(applicant.getEmail(), "Your application status has changed", htmlContent);
+    }
+
+    public void sendStatusUpdateFinalDecision(Applicant applicant) {
+        String template = "email/rejected.html";
+        Context context = new Context();
+        context.setVariable("applicantName", applicant.getFullName());
+        if (applicant.getFinalDecision() == FinalDecision.ADMIT) {
+            template = "email/approved.html";
+        }
+
+        String htmlContent = templateEngine.process(template, context);
+
+        sendHTML(applicant.getEmail(), "A final decision has been reached regarding your application", htmlContent);
     }
 
     /*
