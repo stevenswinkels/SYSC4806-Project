@@ -16,6 +16,7 @@ public class ProfDTO {
     private Long  id;
     private Professor professor;
     private Set<String> researchFields;
+    private String initialPassword;
 
     // Required default constructor for Spring MVC    
     public ProfDTO() {}
@@ -86,4 +87,7 @@ public class ProfDTO {
     public void setResearchFields(Set<String> researchFields) {
         this.researchFields = researchFields;
     }
+
+    public String getInitialPassword() { return initialPassword; }
+    public void setInitialPassword(String initialPassword) { this.initialPassword = initialPassword; }
 }
