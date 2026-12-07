@@ -4,11 +4,13 @@ import com.example.demo.model.Applicant;
 import com.example.demo.model.Professor;
 import com.example.demo.repository.ApplicantRepository;
 import com.example.demo.repository.ProfessorRepository;
+import com.example.demo.services.MailSenderService;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.test.context.support.WithUserDetails;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
@@ -34,6 +36,7 @@ class ProfessorIsolationTest {
     @Autowired ProfessorRepository professors;
     @Autowired ApplicantRepository applicants;
     @Autowired ApplicantFileRepository files;
+    @MockBean MailSenderService mailSenderService;
 
     private Long idOf(String email) {
         return professors.findAll().stream()
@@ -245,6 +248,7 @@ class ProfessorIsolationTest {
         mvc.perform(post("/professor/create")
                         .param("name", "Dr. Ada Lovelace")
                         .param("email", email)
+                        .param("initialPassword", "test-password-123")
                         .param("researchFields", "Mathematics")
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
