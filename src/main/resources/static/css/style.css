@@ -192,6 +192,24 @@ table .inline-form {
     margin-top: 0;
 }
 
+/* green message when a form was saved, red when it was rejected */
+
+.message-success {
+    padding: 10px 14px;
+    border: 1px solid #2e7d32;
+    border-radius: 6px;
+    background: #e8f5e9;
+    color: #1b5e20;
+}
+
+.message-error {
+    padding: 10px 14px;
+    border: 1px solid #c62828;
+    border-radius: 6px;
+    background: #ffebee;
+    color: #b71c1c;
+}
+
 .error-page {
     display: grid;
     place-items: center;

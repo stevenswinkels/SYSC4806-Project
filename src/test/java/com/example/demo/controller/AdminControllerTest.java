@@ -6,6 +6,7 @@ import com.example.demo.model.Professor;
 import com.example.demo.repository.ApplicantRepository;
 import com.example.demo.repository.ProfessorRepository;
 import com.example.demo.services.MailSenderService;
+import com.example.demo.services.DeadlineService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +15,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -45,6 +47,9 @@ class AdminControllerTest {
     @MockBean
     MailSenderService mailSenderService;
 
+    @MockBean
+    DeadlineService deadlineService;
+
     Professor professor;
 
     Applicant john;
@@ -70,6 +75,8 @@ class AdminControllerTest {
 
         when(applicantRepository.findAll()).thenReturn(List.of(john, jane));
         when(professorRepository.findAll()).thenReturn(List.of(professor));
+        when(deadlineService.getApplicationDeadline()).thenReturn(LocalDateTime.of(2026, 12, 31, 23, 59));
+        when(deadlineService.getEvaluationDeadline()).thenReturn(LocalDateTime.of(2027, 1, 31, 23, 59));
     }
 
     @Test
