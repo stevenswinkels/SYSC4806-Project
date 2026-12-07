@@ -38,6 +38,8 @@ class ApplicantReviewServiceTest {
     EvaluationRepository evaluations;
     @Mock
     DeadlineService deadlines;
+    @Mock
+    MailSenderService mailSender;
 
     @InjectMocks
     ApplicantReviewService service;
@@ -70,6 +72,7 @@ class ApplicantReviewServiceTest {
         when(applicants.findById(1L)).thenReturn(Optional.of(applicant));
         when(applicants.findById(2L)).thenReturn(Optional.of(applicant2));
         when(applicants.findById(3L)).thenReturn(Optional.empty());
+        when(applicants.save(applicant)).thenReturn(applicant);
 
         when(professors.findById(professor.getId())).thenReturn(Optional.of(professor));
         doReturn(Optional.empty()).when(professors).findById(2L);
@@ -108,6 +111,7 @@ class ApplicantReviewServiceTest {
         Mockito.verify(applicant).assignTo(null);
         Mockito.verify(applicants).save(applicant);
         Mockito.verify(evaluations).save(any(Evaluation.class));
+        Mockito.verify(mailSender).sendStatusUpdateFromProf(applicant);
     }
 
     @ParameterizedTest
@@ -121,6 +125,7 @@ class ApplicantReviewServiceTest {
         Mockito.verify(professors, never()).save(professor);
         Mockito.verify(applicants, never()).save(applicant);
         Mockito.verify(evaluations, never()).save(any());
+        Mockito.verifyNoInteractions(mailSender);
     }
 
     @ParameterizedTest
@@ -134,6 +139,7 @@ class ApplicantReviewServiceTest {
         Mockito.verify(professors, never()).save(professor);
         Mockito.verify(applicants, never()).save(applicant);
         Mockito.verify(evaluations, never()).save(any());
+        Mockito.verifyNoInteractions(mailSender);
     }
 
 
@@ -148,6 +154,7 @@ class ApplicantReviewServiceTest {
         Mockito.verify(professors, never()).save(professor);
         Mockito.verify(applicants, never()).save(applicant);
         Mockito.verify(evaluations, never()).save(any());
+        Mockito.verifyNoInteractions(mailSender);
     }
 
     @Test
@@ -158,6 +165,7 @@ class ApplicantReviewServiceTest {
         Mockito.verify(applicants, never()).save(applicant);
         Mockito.verify(applicant, never()).assignTo(null);
         Mockito.verify(evaluations, never()).save(any());
+        Mockito.verifyNoInteractions(mailSender);
     }
 
     @Test
@@ -168,6 +176,7 @@ class ApplicantReviewServiceTest {
                 () -> service.assignVerdict(professor.getId(), 1L, ApplicationStatus.DONT_RECOMMEND));
         Mockito.verify(applicants, never()).save(applicant);
         Mockito.verify(evaluations, never()).save(any());
+        Mockito.verifyNoInteractions(mailSender);
     }
 
 }

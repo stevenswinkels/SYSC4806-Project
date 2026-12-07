@@ -1,6 +1,9 @@
 package com.example.demo.services;
 
 
+import com.example.demo.model.Applicant;
+import com.example.demo.model.ApplicationStatus;
+import com.example.demo.model.FinalDecision;
 import com.example.demo.model.Professor;
 import com.icegreen.greenmail.configuration.GreenMailConfiguration;
 import com.icegreen.greenmail.junit5.GreenMailExtension;
@@ -108,6 +111,79 @@ class MailSenderServiceTest {
             MimeMessage receivedMessage = receivedMessages[0];
             assertTrue(GreenMailUtil.getBody(receivedMessage).contains("/evaluations/1"));
             assertEquals("New Applications to Review",  receivedMessage.getSubject());
+            assertEquals(1, receivedMessage.getAllRecipients().length);
+            assertEquals(from,  receivedMessage.getFrom()[0].toString());
+            assertEquals(to, receivedMessage.getAllRecipients()[0].toString());
+        });
+
+    }
+
+    @Test
+    void testSendStatusUpdatedByProf() throws Exception {
+        Applicant applicant = mock(Applicant.class);
+        when(applicant.getStatus()).thenReturn(ApplicationStatus.DONT_RECOMMEND);
+        when(applicant.getFullName()).thenReturn("test applicant");
+        when(applicant.getEmail()).thenReturn(to);
+
+        mailSenderService.sendStatusUpdateFromProf(applicant);
+
+        await().atMost(2, TimeUnit.SECONDS).untilAsserted(() -> {
+            MimeMessage[] receivedMessages = greenMail.getReceivedMessages();
+            assertEquals(1, receivedMessages.length);
+
+            MimeMessage receivedMessage = receivedMessages[0];
+            assertTrue(GreenMailUtil.getBody(receivedMessage).contains("test applicant"));
+            assertTrue(GreenMailUtil.getBody(receivedMessage).contains(ApplicationStatus.DONT_RECOMMEND.toString()));
+            assertEquals("Your application status has changed",  receivedMessage.getSubject());
+            assertEquals(1, receivedMessage.getAllRecipients().length);
+            assertEquals(from,  receivedMessage.getFrom()[0].toString());
+            assertEquals(to, receivedMessage.getAllRecipients()[0].toString());
+        });
+
+    }
+
+    @Test
+    void testSendApprovedFinalDecision() throws Exception {
+        Applicant applicant = mock(Applicant.class);
+        when(applicant.getFinalDecision()).thenReturn(FinalDecision.ADMIT);
+        when(applicant.getFullName()).thenReturn("test applicant");
+        when(applicant.getEmail()).thenReturn(to);
+
+        mailSenderService.sendStatusUpdateFinalDecision(applicant);
+
+        await().atMost(2, TimeUnit.SECONDS).untilAsserted(() -> {
+            MimeMessage[] receivedMessages = greenMail.getReceivedMessages();
+            assertEquals(1, receivedMessages.length);
+            MimeMessage receivedMessage = receivedMessages[0];
+            var body = GreenMailUtil.getBody(receivedMessage);
+            assertTrue(body.contains("test applicant"));
+            assertTrue(body.contains("your application has been approved!"));
+            assertEquals("A final decision has been reached regarding your application",  receivedMessage.getSubject());
+            assertEquals(1, receivedMessage.getAllRecipients().length);
+            assertEquals(from,  receivedMessage.getFrom()[0].toString());
+            assertEquals(to, receivedMessage.getAllRecipients()[0].toString());
+        });
+
+    }
+
+    @Test
+    void testSendRejectedFinalDecision() throws Exception {
+        Applicant applicant = mock(Applicant.class);
+        when(applicant.getFinalDecision()).thenReturn(FinalDecision.REJECT);
+        when(applicant.getFullName()).thenReturn("test applicant");
+        when(applicant.getEmail()).thenReturn(to);
+
+        mailSenderService.sendStatusUpdateFinalDecision(applicant);
+
+        await().atMost(2, TimeUnit.SECONDS).untilAsserted(() -> {
+            MimeMessage[] receivedMessages = greenMail.getReceivedMessages();
+            assertEquals(1, receivedMessages.length);
+
+            MimeMessage receivedMessage = receivedMessages[0];
+            var body = GreenMailUtil.getBody(receivedMessage);
+            assertTrue(body.contains("test applicant"));
+            assertTrue(body.contains("we regret to inform you that your application has been rejected"));
+            assertEquals("A final decision has been reached regarding your application",  receivedMessage.getSubject());
             assertEquals(1, receivedMessage.getAllRecipients().length);
             assertEquals(from,  receivedMessage.getFrom()[0].toString());
             assertEquals(to, receivedMessage.getAllRecipients()[0].toString());
