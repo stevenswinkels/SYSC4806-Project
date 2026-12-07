@@ -180,4 +180,52 @@ class AdminControllerTest {
         verify(applicantRepository, never()).save(any());
         verify(mailSenderService, never()).sendNotificationOfAssignment(any());
     }
+
+    @Test
+    void deadlinesPageShowsBothDeadlines() throws Exception {
+        mvc.perform(get("/admin/deadlines")).andExpect(status().isOk())
+                .andExpect(view().name("admin/deadlines"))
+                .andExpect(content().string(containsString("Applications currently close December 31, 2026 11:59 PM")))
+                .andExpect(content().string(containsString("Professor evaluations currently close January 31, 2027 11:59 PM")))
+                .andExpect(content().string(containsString("Save application deadline")))
+                .andExpect(content().string(containsString("Save evaluation deadline")));
+    }
+
+    @Test
+    void setApplicationDeadlineSavesAndRedirects() throws Exception {
+        mvc.perform(post("/admin/deadlines/application").param("deadline", "2027-01-15T17:00"))
+                .andExpect(redirectedUrl("/admin/deadlines"));
+
+        verify(deadlineService).setApplicationDeadline(any(), any());
+    }
+
+    @Test
+    void rejectedApplicationDeadlineShowsError() throws Exception {
+        doThrow(new IllegalArgumentException("The application deadline must be in the future"))
+                .when(deadlineService).setApplicationDeadline(any(), any());
+
+        mvc.perform(post("/admin/deadlines/application").param("deadline", "2020-01-01T09:00"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/deadlines"))
+                .andExpect(content().string(containsString("The application deadline must be in the future")));
+    }
+
+    @Test
+    void setEvaluationDeadlineSavesAndRedirects() throws Exception {
+        mvc.perform(post("/admin/deadlines/evaluation").param("deadline", "2027-02-28T12:30"))
+                .andExpect(redirectedUrl("/admin/deadlines"));
+
+        verify(deadlineService).setEvaluationDeadline(any(), any());
+    }
+
+    @Test
+    void rejectedEvaluationDeadlineShowsError() throws Exception {
+        doThrow(new IllegalArgumentException("The evaluation deadline must be after the application deadline"))
+                .when(deadlineService).setEvaluationDeadline(any(), any());
+
+        mvc.perform(post("/admin/deadlines/evaluation").param("deadline", "2026-12-15T12:00"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("admin/deadlines"))
+                .andExpect(content().string(containsString("The evaluation deadline must be after the application deadline")));
+    }
 }
