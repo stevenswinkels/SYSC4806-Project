@@ -12,7 +12,16 @@
     <p>
         <a class="button" href="/professor/create" th:href="@{/professor/create}">Add professor profile</a>
         <a class="button" th:href="@{/admin/applications}">Open recommendation and final-decision queue</a>
+        <a class="button" href="/admin/deadlines" th:href="@{/admin/deadlines}">Set deadlines</a>
     </p>
+
+    <!-- current deadlines, the admin changes them on the deadlines page -->
+    <p th:if="${applicationDeadline != null}"
+       th:text="|Application deadline: ${#temporals.format(applicationDeadline, 'MMMM d, yyyy h:mm a')}|">
+        Application deadline: December 31, 2026 11:59 PM</p>
+    <p th:if="${evaluationDeadline != null}"
+       th:text="|Evaluation deadline: ${#temporals.format(evaluationDeadline, 'MMMM d, yyyy h:mm a')}|">
+        Evaluation deadline: January 31, 2027 11:59 PM</p>
 
     <!-- filter the applications by research field -->
     <form class="inline-form" method="get" action="/admin" th:action="@{/admin}">

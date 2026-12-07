@@ -14,10 +14,12 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import com.example.demo.model.ApplicantFile;
 import com.example.demo.repository.ApplicantFileRepository;
@@ -202,5 +204,43 @@ class ProfessorIsolationTest {
 
         mvc.perform(get(downloadUrl(idOf("noether@example.com"), mine, othersFileId)))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithUserDetails("admin@example.com")
+    void adminCanOpenTheDeadlinesPageFromTheNav() throws Exception {
+        mvc.perform(get("/admin/deadlines"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Save application deadline")))
+                .andExpect(content().string(containsString("Save evaluation deadline")))
+                .andExpect(content().string(containsString("href=\"/admin/deadlines\">Deadlines</a>")));
+    }
+
+    @Test
+    @WithUserDetails("turing@example.com")
+    void professorCannotOpenOrChangeTheDeadlines() throws Exception {
+        mvc.perform(get("/admin/deadlines"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/admin/deadlines/application")
+                        .param("deadline", "2030-01-01T12:00").with(csrf()))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/admin/deadlines/evaluation")
+                        .param("deadline", "2030-01-01T12:00").with(csrf()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithUserDetails("turing@example.com")
+    void professorDoesNotSeeTheDeadlinesLink() throws Exception {
+        mvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("href=\"/admin/deadlines\""))));
+    }
+
+    @Test
+    void signedOutVisitorIsSentToLoginForTheDeadlinesPage() throws Exception {
+        mvc.perform(get("/admin/deadlines"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("**/login"));
     }
 }
