@@ -241,15 +241,16 @@ class ProfessorIsolationTest {
     @Test
     @WithUserDetails("admin@example.com")
     void adminCanCreateProfessorProfile() throws Exception {
+        String email = "lovelace-" + System.nanoTime() + "@example.com";
         mvc.perform(post("/professor/create")
                         .param("name", "Dr. Ada Lovelace")
-                        .param("email", "lovelace@example.com")
+                        .param("email", email)
                         .param("researchFields", "Mathematics")
                         .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrlPattern("/professor/*/profile/edit?created"));
         boolean created = professors.findAll().stream()
-                .anyMatch(p -> p.getEmail().equals("lovelace@example.com"));
+                .anyMatch(p -> p.getEmail().equals(email));
         org.junit.jupiter.api.Assertions.assertTrue(created);
     }
 
