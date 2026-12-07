@@ -85,4 +85,17 @@ class ProfessorProfileControllerTest {
 
         verify(professorService).updateProfessorProfile(eq(1L), any(ProfDTO.class));
     }
+    @Test
+    void testCreateProfileShowsErrorWhenServiceRejects() throws Exception {
+        when(professorService.createProfessor(any(ProfDTO.class)))
+                .thenThrow(new IllegalArgumentException("An account with this email already exists."));
+
+        mockMvc.perform(post("/professor/create")
+                        .param("name", "Dr. Taylor")
+                        .param("email", "taylor@univ.edu")
+                        .param("initialPassword", "secret123"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("professor/create-profile"))
+                .andExpect(model().attribute("error", "An account with this email already exists."));
+    }
 }
