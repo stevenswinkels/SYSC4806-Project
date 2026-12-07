@@ -57,6 +57,7 @@ public class AdminController {
         model.addAttribute("statuses", ApplicationStatus.values());
         model.addAttribute("selectedPreferred", preferred);
         model.addAttribute("selectedStatus", status);
+        addDeadlinesToModel(model);
         return "admin/dashboard";
     }
 

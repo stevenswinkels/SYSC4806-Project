@@ -228,4 +228,12 @@ class AdminControllerTest {
                 .andExpect(view().name("admin/deadlines"))
                 .andExpect(content().string(containsString("The evaluation deadline must be after the application deadline")));
     }
+
+    @Test
+    void dashboardShowsDeadlinesAndLinksToDeadlinesPage() throws Exception {
+        mvc.perform(get("/admin")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("Application deadline: December 31, 2026 11:59 PM")))
+                .andExpect(content().string(containsString("Evaluation deadline: January 31, 2027 11:59 PM")))
+                .andExpect(content().string(containsString(">Set deadlines</a>")));
+    }
 }
