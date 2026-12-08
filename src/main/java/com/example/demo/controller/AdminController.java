@@ -8,6 +8,7 @@ import com.example.demo.repository.ProfessorRepository;
 import com.example.demo.services.DeadlineService;
 import com.example.demo.services.MailSenderService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Sort;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -34,11 +35,13 @@ public class AdminController {
 
     // list all applications, narrowed down by research field, preferred professor and status
     @GetMapping("/admin")
-    String dashboard(@RequestParam(name = "field", required = false) String field,
+    String dashboard(@RequestParam(name = "q", required = false) String q,
+                     @RequestParam(name = "sort", required = false) String sort,
+                     @RequestParam(name = "field", required = false) String field,
                      @RequestParam(name = "preferred", required = false) Long preferred,
                      @RequestParam(name = "status", required = false) ApplicationStatus status,
                      Model model) {
-        List<Applicant> applications = applicantRepository.findAll();
+        List<Applicant> applications = loadApplications(q, sort);
         if (field != null && !field.isBlank()) {
             applications = applications.stream()
                     .filter(a -> a.getDesiredResearchField().toLowerCase().contains(field.toLowerCase()))
@@ -57,6 +60,7 @@ public class AdminController {
         model.addAttribute("statuses", ApplicationStatus.values());
         model.addAttribute("selectedPreferred", preferred);
         model.addAttribute("selectedStatus", status);
+        model.addAttribute("selectedSort", sort);
         addDeadlinesToModel(model);
         return "admin/dashboard";
     }
@@ -147,5 +151,31 @@ public class AdminController {
     private void addDeadlinesToModel(Model model) {
         model.addAttribute("applicationDeadline", deadlineService.getApplicationDeadline());
         model.addAttribute("evaluationDeadline", deadlineService.getEvaluationDeadline());
+    }
+    // search by name or email if the admin typed something, then apply the chosen order
+    private List<Applicant> loadApplications(String q, String sort) {
+        Sort order = sortFor(sort);
+        if (q != null && !q.isBlank()) {
+            String term = q.trim();
+            return applicantRepository
+                    .findByFullNameContainingIgnoreCaseOrEmailContainingIgnoreCase(term, term, order);
+        }
+        if (order.isSorted()) {
+            return applicantRepository.findAll(order);
+        }
+        return applicantRepository.findAll();
+    }
+
+    // only these three choices are allowed, anything else means no sorting
+    private Sort sortFor(String sort) {
+        if (sort == null) {
+            return Sort.unsorted();
+        }
+        return switch (sort) {
+            case "newest" -> Sort.by(Sort.Direction.DESC, "submittedAt");
+            case "name" -> Sort.by("fullName").ascending();
+            case "status" -> Sort.by("status");
+            default -> Sort.unsorted();
+        };
     }
 }
