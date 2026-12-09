@@ -14,6 +14,9 @@ public class RoleBasedLandingHandler implements AuthenticationSuccessHandler {
                                         Authentication authentication) throws IOException {
         boolean admin = authentication.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-        response.sendRedirect(request.getContextPath() + (admin ? "/admin" : "/professor/applicants"));
+        boolean applicant = authentication.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_APPLICANT"));
+        String target = admin ? "/admin" : applicant ? "/applicant/dashboard" : "/professor/applicants";
+        response.sendRedirect(request.getContextPath() + target);
     }
 }

@@ -20,7 +20,9 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
-                        .requestMatchers("/", "/apply", "/apply/**", "/login", "/error", "/access-denied").permitAll()
+                        .requestMatchers("/", "/signup", "/login", "/error", "/access-denied").permitAll()
+                        // applicant-only: applying and the status dashboard
+                        .requestMatchers("/apply", "/apply/**", "/applicant/**").hasRole("APPLICANT")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         // admin-only; must stay ABOVE /professor/** because the first matching rule wins
                         .requestMatchers("/professor/create", "/professor/create/**").hasRole("ADMIN")
