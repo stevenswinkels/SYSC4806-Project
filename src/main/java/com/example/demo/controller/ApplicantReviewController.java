@@ -99,10 +99,11 @@ public class ApplicantReviewController {
     public String postEvaluateApplications(@PathVariable("profID") Long profID,
                                            @PathVariable("applicantID") Long applicantID,
                                            @RequestParam(name = "decision", required = true) String decision,
+                                           @RequestParam(name = "comment", required = false) String comment,
                                            RedirectAttributes redirectAttributes){
         try {
             ApplicationStatus verdict = ApplicationStatus.valueOf(decision);
-            applicantReviewService.assignVerdict(profID, applicantID, verdict);
+            applicantReviewService.assignVerdict(profID, applicantID, verdict, comment);
         }catch (IllegalArgumentException e){
             System.out.println(e.getMessage());
         }catch (DeadlinePassedException e){
