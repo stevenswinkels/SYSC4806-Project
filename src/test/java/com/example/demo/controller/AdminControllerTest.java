@@ -50,6 +50,8 @@ class AdminControllerTest {
 
     @MockBean
     ProfessorAccess professorAccess;
+
+    @MockBean
     DeadlineService deadlineService;
 
     Professor professor;
