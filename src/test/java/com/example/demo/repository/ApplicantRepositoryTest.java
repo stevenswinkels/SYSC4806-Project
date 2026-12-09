@@ -123,4 +123,22 @@ class ApplicantRepositoryTest {
         assertEquals("Amy First", result.get(0).getFullName());
         assertEquals("Zed Last", result.get(1).getFullName());
     }
+    @Test
+    void sortingByNameIgnoresUpperAndLowerCase() {
+        Applicant first = applicant("first@casetest.org", ApplicationStatus.SUBMITTED);
+        first.setFullName("alice lowercase");
+        Applicant second = applicant("second@casetest.org", ApplicationStatus.SUBMITTED);
+        second.setFullName("Bob Uppercase");
+        Applicant third = applicant("third@casetest.org", ApplicationStatus.SUBMITTED);
+        third.setFullName("carol lowercase");
+        applicants.saveAll(List.of(third, second, first));
+
+        List<Applicant> result = applicants
+                .findByFullNameContainingIgnoreCaseOrEmailContainingIgnoreCase(
+                        "casetest", "casetest", Sort.by(Sort.Order.asc("fullName").ignoreCase()));
+
+        assertEquals("alice lowercase", result.get(0).getFullName());
+        assertEquals("Bob Uppercase", result.get(1).getFullName());
+        assertEquals("carol lowercase", result.get(2).getFullName());
+    }
 }

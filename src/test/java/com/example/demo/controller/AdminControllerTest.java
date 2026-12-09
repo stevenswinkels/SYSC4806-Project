@@ -250,8 +250,7 @@ class AdminControllerTest {
 
     @Test
     void dashboardSortsByName() throws Exception {
-        when(applicantRepository.findAll(Sort.by("fullName").ascending())).thenReturn(List.of(jane, john));
-
+        when(applicantRepository.findAll(Sort.by(Sort.Order.asc("fullName").ignoreCase()))).thenReturn(List.of(jane, john));
         mvc.perform(get("/admin").param("sort", "name")).andExpect(status().isOk())
                 .andExpect(model().attribute("applications", List.of(jane, john)))
                 .andExpect(model().attribute("selectedSort", "name"));

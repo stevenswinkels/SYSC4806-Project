@@ -173,7 +173,7 @@ public class AdminController {
         }
         return switch (sort) {
             case "newest" -> Sort.by(Sort.Direction.DESC, "submittedAt");
-            case "name" -> Sort.by("fullName").ascending();
+            case "name" -> Sort.by(Sort.Order.asc("fullName").ignoreCase());
             case "status" -> Sort.by("status");
             default -> Sort.unsorted();
         };
