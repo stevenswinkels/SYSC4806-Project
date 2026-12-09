@@ -6,6 +6,7 @@ import com.example.demo.model.Professor;
 import com.example.demo.repository.ApplicantRepository;
 import com.example.demo.repository.ProfessorRepository;
 import com.example.demo.services.MailSenderService;
+import com.example.demo.services.ProfessorAccess;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,6 +45,9 @@ class AdminControllerTest {
 
     @MockBean
     MailSenderService mailSenderService;
+
+    @MockBean
+    ProfessorAccess professorAccess;
 
     Professor professor;
 

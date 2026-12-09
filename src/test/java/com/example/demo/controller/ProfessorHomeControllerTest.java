@@ -2,6 +2,7 @@ package com.example.demo.controller;
 
 import com.example.demo.config.SecurityConfig;
 import com.example.demo.model.Professor;
+import com.example.demo.repository.ApplicantRepository;
 import com.example.demo.services.ProfessorAccess;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +29,7 @@ class ProfessorHomeControllerTest {
 
     @Autowired MockMvc mvc;
     @MockBean ProfessorAccess access;
+    @MockBean ApplicantRepository applicantRepository;
 
     @Test
     @WithMockUser(username = "turing@example.com", roles = "PROFESSOR")

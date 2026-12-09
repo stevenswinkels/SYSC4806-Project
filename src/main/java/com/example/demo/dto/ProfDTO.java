@@ -16,6 +16,8 @@ public class ProfDTO {
     private Long  id;
     private Professor professor;
     private Set<String> researchFields;
+    private String profilePicture;
+    private boolean hasUploadedProfilePicture;
 
     // Required default constructor for Spring MVC    
     public ProfDTO() {}
@@ -36,6 +38,8 @@ public class ProfDTO {
             this.email = prof.getEmail();
             this.applicants = prof.getAssignedApplicants();
             this.researchFields = prof.getResearchFields() != null ? new HashSet<>(prof.getResearchFields()) : new HashSet<>();
+            this.profilePicture = prof.getProfilePicture();
+            this.hasUploadedProfilePicture = prof.getUploadedProfilePicture() != null;
         }
     }
 
@@ -85,5 +89,21 @@ public class ProfDTO {
 
     public void setResearchFields(Set<String> researchFields) {
         this.researchFields = researchFields;
+    }
+
+    public String getProfilePicture() {
+        return profilePicture;
+    }
+
+    public void setProfilePicture(String profilePicture) {
+        this.profilePicture = profilePicture;
+    }
+
+    public boolean isHasUploadedProfilePicture() {
+        return hasUploadedProfilePicture;
+    }
+
+    public void setHasUploadedProfilePicture(boolean hasUploadedProfilePicture) {
+        this.hasUploadedProfilePicture = hasUploadedProfilePicture;
     }
 }

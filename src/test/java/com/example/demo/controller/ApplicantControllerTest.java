@@ -3,9 +3,11 @@ package com.example.demo.controller;
 import com.example.demo.dto.ApplicantForm;
 import com.example.demo.model.Applicant;
 import com.example.demo.model.Professor;
+import com.example.demo.repository.ApplicantRepository;
 import com.example.demo.services.ApplicantService;
 import com.example.demo.services.DeadlinePassedException;
 import com.example.demo.services.DuplicateApplicationException;
+import com.example.demo.services.ProfessorAccess;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -33,6 +35,8 @@ class ApplicantControllerTest {
 
     @Autowired MockMvc mvc;
     @MockBean ApplicantService service;
+    @MockBean ApplicantRepository applicantRepository;
+    @MockBean ProfessorAccess professorAccess;
 
     @Test
     void getApplyShowsFormWithProfessors() throws Exception {

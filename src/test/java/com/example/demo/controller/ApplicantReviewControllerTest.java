@@ -7,11 +7,13 @@ import com.example.demo.model.Applicant;
 import com.example.demo.model.ApplicantFile;
 import com.example.demo.model.ApplicationStatus;
 import com.example.demo.model.Professor;
+import com.example.demo.repository.ApplicantRepository;
 import com.example.demo.services.ApplicantFileService;
 import com.example.demo.services.ApplicantReviewService;
 import com.example.demo.services.DeadlinePassedException;
 
 import com.example.demo.services.NotFoundException;
+import com.example.demo.services.ProfessorAccess;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -48,6 +50,12 @@ class ApplicantReviewControllerTest {
 
     @MockBean
     ApplicantFileService fileService;
+
+    @MockBean
+    ApplicantRepository applicantRepository;
+
+    @MockBean
+    ProfessorAccess professorAccess;
 
 
     Professor professor;

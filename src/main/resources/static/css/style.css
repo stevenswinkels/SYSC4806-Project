@@ -81,6 +81,100 @@ main.container {
     margin: 0;
 }
 
+.profile-menu {
+    position: relative;
+}
+
+.profile-menu-trigger {
+    position: relative;
+    display: block;
+    cursor: pointer;
+    list-style: none;
+}
+
+.profile-menu-trigger::-webkit-details-marker {
+    display: none;
+}
+
+.profile-menu-avatar {
+    display: block;
+    width: 42px;
+    height: 42px;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    border-radius: 50%;
+    object-fit: cover;
+    background: #fff;
+}
+
+.profile-menu-trigger:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+    border-radius: 50%;
+}
+
+.review-badge {
+    position: absolute;
+    top: -5px;
+    right: -7px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border: 1px solid #fff;
+    border-radius: 999px;
+    background: #c62828;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+}
+
+.profile-menu-dropdown {
+    position: absolute;
+    z-index: 10;
+    top: calc(100% + 8px);
+    right: 0;
+    display: grid;
+    min-width: 180px;
+    padding: 6px 0;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+}
+
+.profile-menu-dropdown a {
+    padding: 8px 14px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.profile-menu-dropdown a:hover,
+.profile-menu-dropdown a:focus-visible {
+    background: #eef2f6;
+    text-decoration: none;
+}
+
+.profile-menu-dropdown form {
+    margin: 0;
+}
+
+.site-nav .profile-menu-dropdown button {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 8px 14px;
+    border-radius: 0;
+    background: #fff;
+    color: var(--text);
+    text-align: left;
+}
+
+.site-nav .profile-menu-dropdown button:hover,
+.site-nav .profile-menu-dropdown button:focus-visible {
+    background: #eef2f6;
+}
+
 .site-nav form button {
     background: none;
     border: none;
@@ -217,6 +311,57 @@ table .inline-form {
     color: var(--primary);
     font-weight: 700;
     letter-spacing: 0.08em;
+}
+
+.admin-avatar,
+.profile-picture-preview,
+.profile-choice img {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #fff;
+}
+
+.admin-avatar {
+    width: 40px;
+    height: 40px;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+}
+
+.profile-picture-section {
+    margin: 16px 0;
+}
+
+.profile-picture-preview {
+    display: block;
+    width: 128px;
+    height: 128px;
+    margin: 8px 0 16px;
+    border: 1px solid var(--border);
+}
+
+.profile-picture-section fieldset {
+    border: 0;
+    padding: 0;
+    margin: 8px 0;
+}
+
+.profile-choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 12px;
+}
+
+.profile-choice input {
+    width: auto;
+    margin: 0;
+}
+
+.profile-picture-help {
+    color: var(--muted);
+    font-size: 0.9rem;
 }
 
 .error-eyebrow {
