@@ -22,6 +22,9 @@ public class Evaluation {
     @Column(nullable = false)
     private LocalDateTime submittedAt;
 
+    @Column(length = 1000)
+    private String comment;
+
     protected Evaluation() {}
 
     public Evaluation(Applicant applicant, Professor professor, ApplicationStatus assessment, LocalDateTime submittedAt) {
@@ -36,4 +39,6 @@ public class Evaluation {
     public Professor getProfessor() { return professor; }
     public ApplicationStatus getAssessment() { return assessment; }
     public LocalDateTime getSubmittedAt() { return submittedAt; }
+    public String getComment() { return comment; }
+    public void setComment(String comment) { this.comment = comment; }
 }
