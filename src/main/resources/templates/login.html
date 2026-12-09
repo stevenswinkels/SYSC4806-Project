@@ -7,7 +7,8 @@
 <main class="container">
     <h1>Sign in</h1>
 
-    <p th:if="${param.error}">Invalid email or password.</p>
+    <p class="message-success" th:if="${registered}">Account created. Please sign in.</p>
+    <p class="message-error" th:if="${param.error}">Invalid email or password.</p>
     <p th:if="${param.logout}">You have been signed out.</p>
 
     <form th:action="@{/login}" method="post">
@@ -21,6 +22,8 @@
         </p>
         <p><button type="submit">Sign in</button></p>
     </form>
+
+    <p>New applicant? <a th:href="@{/signup}">Create an account</a></p>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
