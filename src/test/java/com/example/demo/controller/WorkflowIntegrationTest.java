@@ -54,6 +54,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * an applicant applies, the admin routes the application, the professor gives a verdict,
  * the admin makes the final decision. Only the email sender is a mock.
  * Every test is rolled back at the end, so the data does not leak into other tests.
+ *
  */
 @SpringBootTest
 @AutoConfigureMockMvc
