@@ -5,12 +5,16 @@ import com.example.demo.model.ApplicationStatus;
 import com.example.demo.model.Professor;
 import com.example.demo.repository.ApplicantRepository;
 import com.example.demo.repository.ProfessorRepository;
+import com.example.demo.services.DeadlineService;
 import com.example.demo.services.MailSenderService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Controller
@@ -24,6 +28,9 @@ public class AdminController {
 
     @Autowired
     private MailSenderService mailSenderService;
+
+    @Autowired
+    private DeadlineService deadlineService;
 
     // list all applications, narrowed down by research field, preferred professor and status
     @GetMapping("/admin")
@@ -50,6 +57,7 @@ public class AdminController {
         model.addAttribute("statuses", ApplicationStatus.values());
         model.addAttribute("selectedPreferred", preferred);
         model.addAttribute("selectedStatus", status);
+        addDeadlinesToModel(model);
         return "admin/dashboard";
     }
 
@@ -92,5 +100,52 @@ public class AdminController {
             }
         }
         return "redirect:/admin";
+    }
+
+    // page for the admin to see and change the deadlines
+    @GetMapping("/admin/deadlines")
+    String deadlines(Model model) {
+        addDeadlinesToModel(model);
+        return "admin/deadlines";
+    }
+
+    // save the new application deadline, or show why it was rejected
+    @PostMapping("/admin/deadlines/application")
+    String setApplicationDeadline(@RequestParam(name = "deadline", required = false)
+                                  @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime deadline,
+                                  Model model,
+                                  RedirectAttributes redirectAttributes) {
+        try {
+            deadlineService.setApplicationDeadline(deadline, LocalDateTime.now());
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("error", e.getMessage());
+            addDeadlinesToModel(model);
+            return "admin/deadlines";
+        }
+        redirectAttributes.addFlashAttribute("message", "The application deadline was saved");
+        return "redirect:/admin/deadlines";
+    }
+
+    // same for the evaluation deadline
+    @PostMapping("/admin/deadlines/evaluation")
+    String setEvaluationDeadline(@RequestParam(name = "deadline", required = false)
+                                 @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime deadline,
+                                 Model model,
+                                 RedirectAttributes redirectAttributes) {
+        try {
+            deadlineService.setEvaluationDeadline(deadline, LocalDateTime.now());
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("error", e.getMessage());
+            addDeadlinesToModel(model);
+            return "admin/deadlines";
+        }
+        redirectAttributes.addFlashAttribute("message", "The evaluation deadline was saved");
+        return "redirect:/admin/deadlines";
+    }
+
+    // the deadlines page and the dashboard both show these
+    private void addDeadlinesToModel(Model model) {
+        model.addAttribute("applicationDeadline", deadlineService.getApplicationDeadline());
+        model.addAttribute("evaluationDeadline", deadlineService.getEvaluationDeadline());
     }
 }

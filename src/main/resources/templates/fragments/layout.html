@@ -37,6 +37,11 @@
                     </form>
                 </div>
             </details>
+            <a href="/admin/applications" th:href="@{/admin/applications}" th:if="${isAdmin}">Decisions</a>
+            <a href="/admin/deadlines" th:href="@{/admin/deadlines}" th:if="${isAdmin}">Deadlines</a>
+            <form class="signout-form" th:if="${signedIn}" th:action="@{/logout}" method="post">
+                <button type="submit">Sign out</button>
+            </form>
         </nav>
     </div>
 </header>

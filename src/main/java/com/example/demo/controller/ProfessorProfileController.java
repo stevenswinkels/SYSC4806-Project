@@ -83,8 +83,13 @@ public class ProfessorProfileController {
 
     // Process creation submission
     @PostMapping("/create")
-    public String createProfile(@ModelAttribute("professor") ProfDTO profDTO) {
-        ProfDTO createdProf = professorService.createProfessor(profDTO);
-        return "redirect:/professor/" + createdProf.getId() + "/profile/edit?created";
+    public String createProfile(@ModelAttribute("professor") ProfDTO profDTO, Model model) {
+        try {
+            ProfDTO createdProf = professorService.createProfessor(profDTO);
+            return "redirect:/professor/" + createdProf.getId() + "/profile/edit?created";
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("error", e.getMessage());
+            return "professor/create-profile";
+        }
     }
 }

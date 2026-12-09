@@ -30,4 +30,32 @@ public class DeadlineService {
     public boolean isEvaluationOpen(LocalDateTime time) {
         return !time.isAfter(evaluationDeadline);
     }
+
+    // new deadline has to be in the future and not after the evaluation deadline
+    public void setApplicationDeadline(LocalDateTime newDeadline, LocalDateTime now) {
+        if (newDeadline == null) {
+            throw new IllegalArgumentException("Please enter an application deadline");
+        }
+        if (!newDeadline.isAfter(now)) {
+            throw new IllegalArgumentException("The application deadline must be in the future");
+        }
+        if (newDeadline.isAfter(evaluationDeadline)) {
+            throw new IllegalArgumentException("The application deadline must be before the evaluation deadline");
+        }
+        applicationDeadline = newDeadline;
+    }
+
+    // new deadline has to be in the future and not before the application deadline
+    public void setEvaluationDeadline(LocalDateTime newDeadline, LocalDateTime now) {
+        if (newDeadline == null) {
+            throw new IllegalArgumentException("Please enter an evaluation deadline");
+        }
+        if (!newDeadline.isAfter(now)) {
+            throw new IllegalArgumentException("The evaluation deadline must be in the future");
+        }
+        if (newDeadline.isBefore(applicationDeadline)) {
+            throw new IllegalArgumentException("The evaluation deadline must be after the application deadline");
+        }
+        evaluationDeadline = newDeadline;
+    }
 }

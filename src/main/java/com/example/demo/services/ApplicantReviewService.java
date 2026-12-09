@@ -24,6 +24,9 @@ public class ApplicantReviewService {
             ApplicationStatus.RECOMMEND_WITH_FUNDING);
 
     @Autowired
+    private MailSenderService mailSender;
+
+    @Autowired
     private ApplicantRepository applicantRepository;
 
     @Autowired
@@ -88,7 +91,8 @@ public class ApplicantReviewService {
             if(verdicts.contains(verdict) && applicant.getAssignedProfessor().getId().equals(profID)) {
                 evaluationRepository.save(new Evaluation(applicant, applicant.getAssignedProfessor(), verdict, LocalDateTime.now()));
                 applicant.setStatus(verdict);
-                applicantRepository.save(applicant);
+                applicant = applicantRepository.save(applicant);
+                mailSender.sendStatusUpdateFromProf(applicant);
                 // remove assignment
                 applicant.assignTo(null);
             }

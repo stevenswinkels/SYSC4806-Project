@@ -18,6 +18,7 @@ public class ProfDTO {
     private Set<String> researchFields;
     private String profilePicture;
     private boolean hasUploadedProfilePicture;
+    private String initialPassword;
 
     // Required default constructor for Spring MVC    
     public ProfDTO() {}
@@ -106,4 +107,6 @@ public class ProfDTO {
     public void setHasUploadedProfilePicture(boolean hasUploadedProfilePicture) {
         this.hasUploadedProfilePicture = hasUploadedProfilePicture;
     }
+    public String getInitialPassword() { return initialPassword; }
+    public void setInitialPassword(String initialPassword) { this.initialPassword = initialPassword; }
 }
