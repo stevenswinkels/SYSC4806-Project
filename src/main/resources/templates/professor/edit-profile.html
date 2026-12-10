@@ -13,9 +13,39 @@
     <div th:if="${param.success}" style="color: green;">
         Profile updated successfully!
     </div>
+    <div th:if="${param.error}" style="color: #b42318;" th:text="${param.error}">
+        Could not update profile.
+    </div>
 
-    <form th:action="@{/professor/{id}/profile/edit(id=${professor.id})}" th:object="${professor}" method="post">
+    <form th:action="@{/professor/{id}/profile/edit(id=${professor.id})}" th:object="${professor}" method="post" enctype="multipart/form-data">
         <input type="hidden" th:field="*{id}" />
+
+        <div th:unless="${isAdmin}" class="profile-picture-section">
+            <h3>Profile Picture</h3>
+            <img class="profile-picture-preview" th:src="@{${profilePictureUrl}}" alt="Current profile picture">
+            <fieldset>
+                <legend>Choose a default</legend>
+                <label class="profile-choice">
+                    <input type="radio" th:field="*{profilePicture}" value="/images/professors/default-1.svg">
+                    <img th:src="@{/images/professors/default-1.svg}" alt="Default profile 1">
+                </label>
+                <label class="profile-choice">
+                    <input type="radio" th:field="*{profilePicture}" value="/images/professors/default-2.svg">
+                    <img th:src="@{/images/professors/default-2.svg}" alt="Default profile 2">
+                </label>
+                <label class="profile-choice">
+                    <input type="radio" th:field="*{profilePicture}" value="/images/professors/default-3.svg">
+                    <img th:src="@{/images/professors/default-3.svg}" alt="Default profile 3">
+                </label>
+                <label class="profile-choice">
+                    <input type="radio" th:field="*{profilePicture}" value="/images/professors/default-4.svg">
+                    <img th:src="@{/images/professors/default-4.svg}" alt="Default profile 4">
+                </label>
+            </fieldset>
+            <label for="profileImage">Upload a picture</label>
+            <input type="file" id="profileImage" name="profileImage" accept="image/png,image/jpeg">
+            <p class="profile-picture-help">PNG or JPEG, maximum 512 x 512 pixels and 2 MB.</p>
+        </div>
 
         <div>
             <label for="name">Name:</label>

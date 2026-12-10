@@ -26,13 +26,14 @@
     <div class="table-wrap" th:if="${!evaluations.isEmpty()}">
         <table>
             <thead>
-            <tr><th>Professor</th><th>Assessment</th><th>Submitted at</th></tr>
+            <tr><th>Professor</th><th>Assessment</th><th>Submitted at</th><th>Comment</th></tr>
             </thead>
             <tbody>
             <tr th:each="e : ${evaluations}">
                 <td th:text="${e.professor.name}"></td>
                 <td th:text="${e.assessment}"></td>
                 <td th:text="${e.submittedAt}"></td>
+                <td th:text="${e.comment}"></td>
             </tr>
             </tbody>
         </table>

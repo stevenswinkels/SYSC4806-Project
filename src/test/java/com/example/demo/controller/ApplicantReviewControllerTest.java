@@ -7,11 +7,13 @@ import com.example.demo.model.Applicant;
 import com.example.demo.model.ApplicantFile;
 import com.example.demo.model.ApplicationStatus;
 import com.example.demo.model.Professor;
+import com.example.demo.repository.ApplicantRepository;
 import com.example.demo.services.ApplicantFileService;
 import com.example.demo.services.ApplicantReviewService;
 import com.example.demo.services.DeadlinePassedException;
 
 import com.example.demo.services.NotFoundException;
+import com.example.demo.services.ProfessorAccess;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -48,6 +50,12 @@ class ApplicantReviewControllerTest {
 
     @MockBean
     ApplicantFileService fileService;
+
+    @MockBean
+    ApplicantRepository applicantRepository;
+
+    @MockBean
+    ProfessorAccess professorAccess;
 
 
     Professor professor;
@@ -144,13 +152,21 @@ class ApplicantReviewControllerTest {
         mvc.perform(post("/evaluations/1/1").param("decision", "DONT_RECOMMEND"))
                 .andExpect(status().is3xxRedirection());
 
-        org.mockito.Mockito.verify(service).assignVerdict(1L, 1L, ApplicationStatus.DONT_RECOMMEND);
+        org.mockito.Mockito.verify(service).assignVerdict(1L, 1L, ApplicationStatus.DONT_RECOMMEND, null);
+    }
+
+    @Test
+    void submitReviewPassesComment() throws Exception {
+        mvc.perform(post("/evaluations/1/1").param("decision", "DONT_RECOMMEND").param("comment", "good fit"))
+                .andExpect(status().is3xxRedirection());
+
+        org.mockito.Mockito.verify(service).assignVerdict(1L, 1L, ApplicationStatus.DONT_RECOMMEND, "good fit");
     }
 
     @Test
     void lateReviewShowsDeadlineMessage() throws Exception {
         org.mockito.Mockito.doThrow(new DeadlinePassedException("The evaluation deadline has passed"))
-                .when(service).assignVerdict(1L, 1L, ApplicationStatus.DONT_RECOMMEND);
+                .when(service).assignVerdict(1L, 1L, ApplicationStatus.DONT_RECOMMEND, null);
 
         mvc.perform(post("/evaluations/1/1").param("decision", "DONT_RECOMMEND"))
                 .andExpect(redirectedUrl("/evaluations/1"))

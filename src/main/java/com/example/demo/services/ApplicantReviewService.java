@@ -81,7 +81,10 @@ public class ApplicantReviewService {
      * @param verdict the verdict being assigned
      */
     public void assignVerdict(Long profID, Long  applicantID, ApplicationStatus verdict){
-        if (!deadlineService.isEvaluationOpen(LocalDateTime.now())) {
+        assignVerdict(profID, applicantID, verdict, null);
+    }
+
+    public void assignVerdict(Long profID, Long applicantID, ApplicationStatus verdict, String comment){        if (!deadlineService.isEvaluationOpen(LocalDateTime.now())) {
             throw new DeadlinePassedException("The evaluation deadline has passed");
         }
         Optional<Applicant> applicantOpt = applicantRepository.findById(applicantID);
@@ -89,8 +92,9 @@ public class ApplicantReviewService {
             Applicant applicant = applicantOpt.get();
 
             if(verdicts.contains(verdict) && applicant.getAssignedProfessor().getId().equals(profID)) {
-                evaluationRepository.save(new Evaluation(applicant, applicant.getAssignedProfessor(), verdict, LocalDateTime.now()));
-                applicant.setStatus(verdict);
+                Evaluation evaluation = new Evaluation(applicant, applicant.getAssignedProfessor(), verdict, LocalDateTime.now());
+                evaluation.setComment(comment);
+                evaluationRepository.save(evaluation);                applicant.setStatus(verdict);
                 applicant = applicantRepository.save(applicant);
                 mailSender.sendStatusUpdateFromProf(applicant);
                 // remove assignment
