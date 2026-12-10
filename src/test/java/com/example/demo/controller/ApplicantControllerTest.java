@@ -51,6 +51,26 @@ class ApplicantControllerTest {
     }
 
     @Test
+    void validPostWithoutPDF() throws Exception {
+        Applicant saved = new Applicant();
+        saved.setId(7L);
+        when(service.submit(any(ApplicantForm.class))).thenReturn(saved);
+        MockMultipartFile file1 = new MockMultipartFile(
+                "files",
+                "",
+                MediaType.APPLICATION_OCTET_STREAM_VALUE,
+                "".getBytes()
+        );
+        mvc.perform(multipart("/apply")
+                        .file(file1)
+                        .param("fullName", "Bhagya")
+                        .param("email", "bhagya@example.com")
+                        .param("desiredResearchField", "Robotics"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/apply/confirmation/7"));
+    }
+
+    @Test
     void validPostRedirectsToConfirmation() throws Exception {
         Applicant saved = new Applicant();
         saved.setId(7L);
