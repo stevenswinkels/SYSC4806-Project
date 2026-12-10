@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.Sort;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -239,5 +240,40 @@ class AdminControllerTest {
                 .andExpect(content().string(containsString("Application deadline: December 31, 2026 11:59 PM")))
                 .andExpect(content().string(containsString("Evaluation deadline: January 31, 2027 11:59 PM")))
                 .andExpect(content().string(containsString(">Set deadlines</a>")));
+    }
+
+    @Test
+    void dashboardSearchesByNameOrEmail() throws Exception {
+        when(applicantRepository.findByFullNameContainingIgnoreCaseOrEmailContainingIgnoreCase(
+                "john", "john", Sort.unsorted())).thenReturn(List.of(john));
+
+        mvc.perform(get("/admin").param("q", "john")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("John Doe")))
+                .andExpect(content().string(not(containsString("Jane Roe"))));
+    }
+
+    @Test
+    void dashboardSortsByName() throws Exception {
+        when(applicantRepository.findAll(Sort.by(Sort.Order.asc("fullName").ignoreCase()))).thenReturn(List.of(jane, john));
+        mvc.perform(get("/admin").param("sort", "name")).andExpect(status().isOk())
+                .andExpect(model().attribute("applications", List.of(jane, john)))
+                .andExpect(model().attribute("selectedSort", "name"));
+    }
+
+    @Test
+    void dashboardSortsNewestFirst() throws Exception {
+        when(applicantRepository.findAll(Sort.by(Sort.Direction.DESC, "submittedAt")))
+                .thenReturn(List.of(jane, john));
+
+        mvc.perform(get("/admin").param("sort", "newest")).andExpect(status().isOk())
+                .andExpect(model().attribute("applications", List.of(jane, john)));
+    }
+
+    @Test
+    void dashboardIgnoresUnknownSort() throws Exception {
+        mvc.perform(get("/admin").param("sort", "password")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("John Doe")));
+
+        verify(applicantRepository).findAll();
     }
 }

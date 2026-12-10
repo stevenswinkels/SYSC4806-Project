@@ -25,6 +25,8 @@
 
     <!-- filter the applications by research field -->
     <form class="inline-form" method="get" action="/admin" th:action="@{/admin}">
+        <input type="text" name="q" placeholder="Search name or email"
+               th:value="${param.q}">
         <input type="text" name="field" placeholder="Filter by research field"
                th:value="${param.field}">
         <select name="preferred">
@@ -36,6 +38,12 @@
             <option value="">Any status</option>
             <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"
                     th:selected="${s == selectedStatus}"></option>
+        </select>
+        <select name="sort">
+            <option value="">Default order</option>
+            <option value="newest" th:selected="${selectedSort == 'newest'}">Newest first</option>
+            <option value="name" th:selected="${selectedSort == 'name'}">Name A-Z</option>
+            <option value="status" th:selected="${selectedSort == 'status'}">Status</option>
         </select>
         <button type="submit">Filter</button>
         <a class="button" href="/admin" th:href="@{/admin}">Clear</a>

@@ -4,6 +4,7 @@ import com.example.demo.model.Applicant;
 import com.example.demo.model.ApplicationStatus;
 import com.example.demo.model.Professor;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Collection;
@@ -16,4 +17,6 @@ public interface ApplicantRepository extends JpaRepository<Applicant, Long> {
     List<Applicant> findByAssignedProfessor(Professor professor);
     long countByAssignedProfessor(Professor professor);
     List<Applicant> findByStatusIn(Collection<ApplicationStatus> statuses);
+    List<Applicant> findByFullNameContainingIgnoreCaseOrEmailContainingIgnoreCase(
+            String name, String email, Sort sort);
 }

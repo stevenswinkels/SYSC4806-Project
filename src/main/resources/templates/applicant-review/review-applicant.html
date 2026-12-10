@@ -47,6 +47,8 @@
         <select name="decision" id="decision">
             <option th:each="decision : ${decisions}" th:value="|${decision.toString()}|" th:text="|${decision.toString()}|"></option>
         </select>
+        <label for="comment">Comment</label>
+        <textarea name="comment" id="comment" rows="4" maxlength="1000"></textarea>
         <input type="submit" value="Submit">
     </form>
 </div>
