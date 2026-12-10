@@ -1,6 +1,8 @@
 package com.example.demo.controller;
 
 import com.example.demo.dto.ProfDTO;
+import com.example.demo.repository.ApplicantRepository;
+import com.example.demo.services.ProfessorAccess;
 import com.example.demo.services.ProfessorService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +30,12 @@ class ProfessorProfileControllerTest {
 
     @MockBean
     private ProfessorService professorService;
+
+    @MockBean
+    private ProfessorAccess professorAccess;
+
+    @MockBean
+    private ApplicantRepository applicantRepository;
 
     @Test
     void testShowCreateProfileForm() throws Exception {

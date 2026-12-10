@@ -15,6 +15,7 @@ public interface ApplicantRepository extends JpaRepository<Applicant, Long> {
     Optional<Applicant> findByEmail(String email);
     List<Applicant> findByStatus(ApplicationStatus status);
     List<Applicant> findByAssignedProfessor(Professor professor);
+    long countByAssignedProfessor(Professor professor);
     List<Applicant> findByStatusIn(Collection<ApplicationStatus> statuses);
     List<Applicant> findByFullNameContainingIgnoreCaseOrEmailContainingIgnoreCase(
             String name, String email, Sort sort);
