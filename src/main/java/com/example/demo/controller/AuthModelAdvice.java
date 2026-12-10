@@ -22,6 +22,11 @@ public class AuthModelAdvice {
         return hasRole(auth, "ROLE_PROFESSOR");
     }
 
+    @ModelAttribute("isApplicant")
+    public boolean isApplicant(Authentication auth) {
+        return hasRole(auth, "ROLE_APPLICANT");
+    }
+
     private boolean hasRole(Authentication auth, String role) {
         return auth != null && auth.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals(role));

@@ -7,7 +7,7 @@
 <main class="container">
     <h1>Create your applicant account</h1>
 
-    <form th:action="@{/signup}" th:object="${signupForm}" method="post">
+    <form th:action="@{/signup}" th:object="${form}" method="post">
         <p>
             <label for="email">Email</label>
             <input id="email" type="email" th:field="*{email}" autofocus>
@@ -23,7 +23,7 @@
             <input id="confirmPassword" type="password" th:field="*{confirmPassword}">
             <span class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
         </p>
-        <p><button type="submit">Sign up</button></p>
+        <p><button type="Fsubmit">Sign up</button></p>
     </form>
 
     <p>Already have an account? <a th:href="@{/login}">Sign in</a></p>

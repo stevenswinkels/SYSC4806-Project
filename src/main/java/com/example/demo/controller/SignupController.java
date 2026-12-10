@@ -8,8 +8,9 @@ import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 
 @Controller
 public class SignupController {
@@ -22,13 +23,15 @@ public class SignupController {
 
     @GetMapping("/signup")
     public String form(Model model) {
-        model.addAttribute("signupForm", new SignupForm());
+        model.addAttribute("form", new SignupForm());
         return "signup";
     }
 
     @PostMapping("/signup")
-    public String submit(@Valid @ModelAttribute("signupForm") SignupForm form,
-                         BindingResult result, RedirectAttributes redirect) {
+    public String submit(@Valid @ModelAttribute("form") SignupForm form, BindingResult result) {
+        if (form.getPassword() != null && !form.getPassword().equals(form.getConfirmPassword())) {
+            result.rejectValue("confirmPassword", "mismatch", "Passwords do not match");
+        }
         if (result.hasErrors()) return "signup";
         try {
             service.register(form);
@@ -36,10 +39,9 @@ public class SignupController {
             result.rejectValue("confirmPassword", "mismatch", e.getMessage());
             return "signup";
         } catch (DuplicateAccountException e) {
-            result.rejectValue("email", "duplicate", e.getMessage());
+            result.rejectValue("email", "duplicate", "An account with this email already exists");
             return "signup";
         }
-        redirect.addFlashAttribute("registered", true);
-        return "redirect:/login";
+        return "redirect:/login?registered";
     }
 }
