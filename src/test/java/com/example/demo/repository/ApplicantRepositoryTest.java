@@ -7,6 +7,7 @@ import com.example.demo.model.Professor;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.data.domain.Sort;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
@@ -86,5 +87,58 @@ class ApplicantRepositoryTest {
         a.addApplicantFile(new ApplicantFile("test.txt", "xyz".getBytes(StandardCharsets.UTF_8)));
         a = applicants.save(a);
         assertFalse(a.getApplicantFiles().isEmpty());
+    }
+    @Test
+    void searchMatchesNameOrEmailIgnoringCase() {
+        Applicant alice = applicant("alice@searchtest.com", ApplicationStatus.SUBMITTED);
+        alice.setFullName("Alice Smith");
+        Applicant bob = applicant("bob@other.org", ApplicationStatus.SUBMITTED);
+        bob.setFullName("Bob Jones");
+        applicants.saveAll(List.of(alice, bob));
+
+        List<Applicant> byName = applicants
+                .findByFullNameContainingIgnoreCaseOrEmailContainingIgnoreCase("ALICE", "ALICE", Sort.unsorted());
+        assertEquals(1, byName.size());
+        assertEquals("alice@searchtest.com", byName.get(0).getEmail());
+
+        List<Applicant> byEmail = applicants
+                .findByFullNameContainingIgnoreCaseOrEmailContainingIgnoreCase("other.org", "other.org", Sort.unsorted());
+        assertEquals(1, byEmail.size());
+        assertEquals("Bob Jones", byEmail.get(0).getFullName());
+    }
+
+    @Test
+    void searchResultsCanBeSortedByName() {
+        Applicant zed = applicant("zed@sorttest.org", ApplicationStatus.SUBMITTED);
+        zed.setFullName("Zed Last");
+        Applicant amy = applicant("amy@sorttest.org", ApplicationStatus.SUBMITTED);
+        amy.setFullName("Amy First");
+        applicants.saveAll(List.of(zed, amy));
+
+        List<Applicant> result = applicants
+                .findByFullNameContainingIgnoreCaseOrEmailContainingIgnoreCase(
+                        "sorttest", "sorttest", Sort.by("fullName").ascending());
+
+        assertEquals(2, result.size());
+        assertEquals("Amy First", result.get(0).getFullName());
+        assertEquals("Zed Last", result.get(1).getFullName());
+    }
+    @Test
+    void sortingByNameIgnoresUpperAndLowerCase() {
+        Applicant first = applicant("first@casetest.org", ApplicationStatus.SUBMITTED);
+        first.setFullName("alice lowercase");
+        Applicant second = applicant("second@casetest.org", ApplicationStatus.SUBMITTED);
+        second.setFullName("Bob Uppercase");
+        Applicant third = applicant("third@casetest.org", ApplicationStatus.SUBMITTED);
+        third.setFullName("carol lowercase");
+        applicants.saveAll(List.of(third, second, first));
+
+        List<Applicant> result = applicants
+                .findByFullNameContainingIgnoreCaseOrEmailContainingIgnoreCase(
+                        "casetest", "casetest", Sort.by(Sort.Order.asc("fullName").ignoreCase()));
+
+        assertEquals("alice lowercase", result.get(0).getFullName());
+        assertEquals("Bob Uppercase", result.get(1).getFullName());
+        assertEquals("carol lowercase", result.get(2).getFullName());
     }
 }
