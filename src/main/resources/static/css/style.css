@@ -289,3 +289,47 @@ table .inline-form {
         flex-direction: column;
     }
 }
+/* applicant status tracker */
+
+.tracker {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 16px 0;
+    padding: 0;
+}
+
+.tracker li {
+    flex: 1 1 140px;
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--muted);
+    text-align: center;
+}
+
+.tracker li.done {
+    background: #eef2f6;
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.tracker li.current {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    font-weight: 600;
+}
+
+.field-error {
+    color: #b71c1c;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 480px) {
+    .tracker {
+        flex-direction: column;
+    }
+}

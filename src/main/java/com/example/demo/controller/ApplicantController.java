@@ -9,6 +9,7 @@ import com.example.demo.services.DuplicateApplicationException;
 import jakarta.validation.Valid;
 import org.apache.tomcat.util.http.fileupload.impl.InvalidContentTypeException;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -28,8 +29,12 @@ public class ApplicantController {
     }
 
     @GetMapping("/apply")
-    public String showForm(Model model) {
-        model.addAttribute("form", new ApplicantForm());
+    public String showForm(Model model, Authentication authentication) {
+        ApplicantForm form = new ApplicantForm();
+        boolean locked = isApplicant(authentication);
+        if (locked) form.setEmail(authentication.getName());
+        model.addAttribute("form", form);
+        model.addAttribute("emailLocked", locked);
         model.addAttribute("professors", service.getAllProfessors());
         model.addAttribute("deadline", service.getApplicationDeadline());
         return "apply";
@@ -37,7 +42,11 @@ public class ApplicantController {
 
     @PostMapping("/apply")
     public String submit(@Valid @ModelAttribute("form") ApplicantForm form,
-                         BindingResult result, Model model) {
+                         BindingResult result, Model model, Authentication authentication) {
+        boolean locked = isApplicant(authentication);
+        // never trust the posted value for signed-in applicants
+        if (locked) form.setEmail(authentication.getName());
+
         if (!result.hasErrors()) {
             try {
                 Applicant saved = service.submit(form);
@@ -48,9 +57,10 @@ public class ApplicantController {
             } catch (DeadlinePassedException e) {
                 model.addAttribute("error", e.getMessage());
             } catch (InvalidContentTypeException e) {
-                result.rejectValue("files", "notPDF","Only PDFs are accepted");
+                result.rejectValue("files", "notPDF", "Only PDFs are accepted");
             }
         }
+        model.addAttribute("emailLocked", locked);
         model.addAttribute("professors", service.getAllProfessors());
         model.addAttribute("deadline", service.getApplicationDeadline());
         return "apply";
@@ -60,11 +70,16 @@ public class ApplicantController {
     public String confirmation(@PathVariable Long id, Model model) {
         Applicant applicant = service.getApplicant(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        System.out.println("applicant has "  + applicant.getApplicantFiles().size() + " files");
-        for(ApplicantFile f : applicant.getApplicantFiles()) {
+        System.out.println("applicant has " + applicant.getApplicantFiles().size() + " files");
+        for (ApplicantFile f : applicant.getApplicantFiles()) {
             System.out.println(f);
         }
         model.addAttribute("applicant", applicant);
         return "confirmation";
+    }
+
+    private boolean isApplicant(Authentication auth) {
+        return auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_APPLICANT"));
     }
 }

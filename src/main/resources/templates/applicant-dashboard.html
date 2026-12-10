@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My application')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+    <div th:if="${applicant == null}">
+        <h1>My application</h1>
+        <p>You haven't submitted an application yet.</p>
+        <p><a class="button" th:href="@{/apply}">Apply to the program</a></p>
+    </div>
+
+    <div th:if="${applicant != null}">
+        <h1>Welcome, <span th:text="${applicant.fullName}">Name</span></h1>
+        <p>Research field: <span th:text="${applicant.desiredResearchField}"></span></p>
+
+        <ol class="tracker">
+            <li th:each="label, it : ${stages}" th:text="${label}"
+                th:classappend="${it.index == applicant.stage} ? 'current' : (${it.index < applicant.stage} ? 'done' : '')">Step</li>
+        </ol>
+
+        <p th:if="${applicant.finalDecision != null}">
+            Final decision: <strong th:text="${applicant.finalDecision}">DECISION</strong>
+        </p>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
