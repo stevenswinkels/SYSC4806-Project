@@ -116,4 +116,29 @@ class ApplicantServiceTest {
         form.setFiles(files);
         assertThrows(InvalidContentTypeException.class, () -> service.submit(form));
     }
+
+    @Test
+    void acceptWithoutFiles() throws InvalidContentTypeException {
+        Professor turing = new Professor("Dr. Alan Turing", "turing@example.com",
+                new HashSet<>(Set.of("Computability")));
+        ApplicantForm form = bhagyaForm();
+        form.setProfessorIds(List.of(1L));
+
+        when(applicants.findByEmail("bhagya@example.com")).thenReturn(Optional.empty());
+        when(professors.findAllById(List.of(1L))).thenReturn(List.of(turing));
+        when(applicants.save(any(Applicant.class))).thenAnswer(inv -> inv.getArgument(0));
+            MockMultipartFile file = new MockMultipartFile(
+                    "files",
+                    "",
+                    MediaType.APPLICATION_OCTET_STREAM_VALUE,
+                    "".getBytes()
+            );
+            List<MultipartFile> files = List.of(file);
+            form.setFiles(files);
+           Applicant saved =  service.submit(form);
+        assertEquals(ApplicationStatus.SUBMITTED, saved.getStatus());
+        assertNotNull(saved.getSubmittedAt());
+        assertEquals(1, saved.getPreferredProfessors().size());
+        assertEquals(0, saved.getApplicantFiles().size());
+    }
 }
