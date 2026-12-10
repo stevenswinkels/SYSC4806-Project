@@ -17,6 +17,7 @@
         <nav class="site-nav">
             <a href="/" th:href="@{/}">Home</a>
             <a href="/apply" th:href="@{/apply}">Apply</a>
+            <a href="/admin/deadlines" th:href="@{/admin/deadlines}" th:if="${isAdmin}">Deadlines</a>
             <a href="/login" th:href="@{/login}" th:unless="${signedIn}">Staff sign-in</a>
             <details class="profile-menu" th:if="${signedIn and (isProfessor or isAdmin)}">
                 <summary class="profile-menu-trigger" aria-label="Open profile menu">
@@ -37,11 +38,6 @@
                     </form>
                 </div>
             </details>
-            <a href="/admin/applications" th:href="@{/admin/applications}" th:if="${isAdmin}">Decisions</a>
-            <a href="/admin/deadlines" th:href="@{/admin/deadlines}" th:if="${isAdmin}">Deadlines</a>
-            <form class="signout-form" th:if="${signedIn}" th:action="@{/logout}" method="post">
-                <button type="submit">Sign out</button>
-            </form>
         </nav>
     </div>
 </header>
