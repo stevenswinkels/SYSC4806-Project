@@ -6,6 +6,9 @@ target/
 
 .env/
 
+Add-Content .gitignore "`n`${project.build.directory}/"
+Get-Content .gitignore | Select-Object -First 5
+
 ### IntelliJ IDEA ###
 .idea/*
 *.iws
