@@ -1,0 +1,335 @@
+/* shared styles used by every page */
+
+:root {
+    --primary: #1f4e79;
+    --primary-dark: #163a5a;
+    --text: #222;
+    --muted: #666;
+    --border: #d0d7de;
+    --bg: #f6f8fa;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.container {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+main.container {
+    flex: 1;
+    padding-top: 24px;
+    padding-bottom: 24px;
+}
+
+/* header and nav bar */
+
+.site-header {
+    background: var(--primary);
+    color: #fff;
+}
+
+.header-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+.brand {
+    color: #fff;
+    font-weight: 600;
+    font-size: 1.2rem;
+    text-decoration: none;
+}
+
+.site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+}
+
+.site-nav a {
+    color: #fff;
+    text-decoration: none;
+}
+
+.site-nav a:hover {
+    text-decoration: underline;
+}
+
+.site-nav .signout-form {
+    margin: 0;
+}
+
+.site-nav form button {
+    background: none;
+    border: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    margin: 0;
+    padding: 0;
+}
+
+/* footer */
+
+.site-footer {
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding: 16px 0;
+}
+
+/* tables, wrap wide ones in .table-wrap so they scroll instead of the whole page */
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+th, td {
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+th {
+    background: #eef2f6;
+}
+
+/* forms */
+
+label {
+    display: block;
+    font-weight: 600;
+    margin-top: 12px;
+}
+
+input, select, textarea {
+    width: 100%;
+    max-width: 480px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font: inherit;
+}
+
+input[type="checkbox"] {
+    width: auto;
+}
+
+fieldset label {
+    display: inline;
+    font-weight: normal;
+}
+
+button, .button, input[type="submit"] {
+    display: inline-block;
+    width: auto;
+    margin-top: 16px;
+    padding: 8px 16px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:hover, .button:hover, input[type="submit"]:hover {
+    background: var(--primary-dark);
+}
+
+/* one line forms, like the filter box and the route form in tables */
+
+.inline-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+table .inline-form {
+    margin-bottom: 0;
+}
+
+.inline-form input, .inline-form select {
+    width: auto;
+}
+
+.inline-form button {
+    margin-top: 0;
+}
+
+.inline-form .button {
+    margin-top: 0;
+}
+
+/* green message when a form was saved, red when it was rejected */
+
+.message-success {
+    padding: 10px 14px;
+    border: 1px solid #2e7d32;
+    border-radius: 6px;
+    background: #e8f5e9;
+    color: #1b5e20;
+}
+
+.message-error {
+    padding: 10px 14px;
+    border: 1px solid #c62828;
+    border-radius: 6px;
+    background: #ffebee;
+    color: #b71c1c;
+}
+
+.error-page {
+    display: grid;
+    place-items: center;
+    min-height: calc(100vh - 150px);
+}
+
+.error-card {
+    width: min(100%, 680px);
+    padding: 48px 32px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(22, 58, 90, 0.08);
+    text-align: center;
+}
+
+.error-code {
+    display: inline-block;
+    margin: 0;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #eef2f6;
+    color: var(--primary);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+.error-eyebrow {
+    margin: 20px 0 4px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.error-card h1 {
+    margin: 0;
+    font-size: clamp(1.8rem, 5vw, 2.5rem);
+    line-height: 1.2;
+}
+
+.error-copy {
+    max-width: 500px;
+    margin: 16px auto 0;
+    color: var(--muted);
+}
+
+.error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.error-actions .button {
+    margin-top: 0;
+}
+
+.error-actions .button-secondary {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--primary);
+}
+
+.error-actions .button-secondary:hover {
+    background: #eef2f6;
+}
+
+@media (max-width: 480px) {
+    .error-card {
+        padding: 36px 20px;
+    }
+
+    .error-actions {
+        flex-direction: column;
+    }
+}
+/* applicant status tracker */
+
+.tracker {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 16px 0;
+    padding: 0;
+}
+
+.tracker li {
+    flex: 1 1 140px;
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--muted);
+    text-align: center;
+}
+
+.tracker li.done {
+    background: #eef2f6;
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.tracker li.current {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    font-weight: 600;
+}
+
+.field-error {
+    color: #b71c1c;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 480px) {
+    .tracker {
+        flex-direction: column;
+    }
+}

@@ -1,0 +1,14 @@
+spring:
+  mail:
+    password: springboot
+    username: test
+    host: 127.0.0.1
+    port: 3025
+    protocol: smtp
+    test-connection: false
+custom:
+  deadlines:
+    application: 2026-12-31T23:59
+    evaluation: 2027-01-31T23:59
+  mail:
+    from: test@example.org

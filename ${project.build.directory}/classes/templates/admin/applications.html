@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Recommendations and Final Decisions')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+    <p><a th:href="@{/admin}">Back to administrator dashboard</a></p>
+    <h1>Final Decisions</h1>
+    <p th:if="${applicants.isEmpty()}">No recommendations yet.</p>
+
+    <div class="table-wrap" th:if="${!applicants.isEmpty()}">
+        <table>
+            <thead>
+            <tr><th>Applicant</th><th>Research field</th><th>Status</th><th>Final decision</th><th></th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="app : ${applicants}">
+                <td th:text="${app.fullName}"></td>
+                <td th:text="${app.desiredResearchField}"></td>
+                <td th:text="${app.status}"></td>
+                <td th:text="${app.finalDecision != null} ? ${app.finalDecision} : 'PENDING'"></td>
+                <td><a th:href="@{/admin/applications/{id}(id=${app.id})}">Review</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Evaluate Applicant')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="container">
+
+<p><a th:href="@{/evaluations/{id}(id=${prof.getId()})}">Back to assigned applicants</a></p>
+<div>
+    <!-- Display the application -->
+    <table>
+        <tr>
+            <th>Name</th>
+            <td th:text="${applicant.getFullName()}" id="name"></td>
+        </tr>
+        <tr>
+            <th>Email</th>
+            <td th:text="${applicant.getEmail()}" id="email"></td>
+        </tr>
+        <tr>
+            <th>Desired Research Field</th>
+            <td th:text="${applicant.getDesiredResearchField()}" id="researchField"></td>
+        </tr>
+        <tr>
+            <th>Application Submitted At</th>
+            <td th:text="${applicant.getSubmittedAt()}" id="submittedAt"></td>
+        </tr>
+        <th:block th:if="${!applicant.getApplicantFiles().isEmpty()}" >Application Files:</th:block>
+        <tr
+                th:each="file : ${applicant.getApplicantFiles()}">
+            <td th:text="${file.getFileName()}">
+            </td>
+            <td>
+                <a th:href="@{/professors/__${prof.getId()}__/applicants/__${applicant.getId()}__/files/__${file.getId()}__}">Download</a>
+            </td>
+
+        </tr>
+    </table>
+
+</div>
+<div>
+    <!-- provide a form for the decision the prof can take on the application -->
+    <p th:if="${deadline != null}" th:text="|Evaluations close ${#temporals.format(deadline, 'MMMM d, yyyy h:mm a')}|"></p>
+    <form th:action="@{/evaluations/__${prof.getId()}__/__${applicant.getId()}__}" method="post">
+        <label for="decision">Decision</label>
+        <select name="decision" id="decision">
+            <option th:each="decision : ${decisions}" th:value="|${decision.toString()}|" th:text="|${decision.toString()}|"></option>
+        </select>
+        <input type="submit" value="Submit">
+    </form>
+</div>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head th:replace="~{fragments/layout :: head('Home')}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header}"></header>
@@ -10,7 +11,16 @@
 
     <section aria-labelledby="workflow-heading">
         <h2 id="workflow-heading">Choose a workflow</h2>
+
         <p><a class="button" th:href="@{/apply}">Apply to the program</a></p>
+
+        <p sec:authorize="!isAuthenticated()">
+            <a class="button" th:href="@{/signup}">Create an applicant account</a>
+        </p>
+        <p sec:authorize="hasRole('APPLICANT')">
+            <a class="button" th:href="@{/applicant/dashboard}">My application status</a>
+        </p>
+
         <p><a class="button" th:href="@{/admin}">Administrator tasks</a></p>
         <p><a class="button" th:href="@{/professor/applicants}">Professor tasks</a></p>
         <p th:if="${isAdmin}">
