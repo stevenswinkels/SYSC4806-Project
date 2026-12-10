@@ -5,7 +5,9 @@ import com.example.demo.model.ApplicationStatus;
 import com.example.demo.model.FinalDecision;
 import com.example.demo.model.Evaluation;
 import com.example.demo.model.Professor;
+import com.example.demo.repository.ApplicantRepository;
 import com.example.demo.services.AdminDecisionService;
+import com.example.demo.services.ProfessorAccess;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +36,12 @@ class AdminDecisionControllerTest {
 
     @MockBean
     AdminDecisionService service;
+
+    @MockBean
+    ApplicantRepository applicantRepository;
+
+    @MockBean
+    ProfessorAccess professorAccess;
 
     Applicant applicant;
 

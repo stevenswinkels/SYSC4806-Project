@@ -66,6 +66,11 @@ public class ApplicantService {
         }
         //save uploaded files
         if (form.getFiles() != null && !form.getFiles().isEmpty()) {
+
+            //if there are no real files don't try to save them
+            if (form.getFiles().size() == 1 && form.getFiles().getFirst().getOriginalFilename().equals("")) {
+                return applicants.save(applicant);
+            }
             // only allow pdfs
             for(MultipartFile f : form.getFiles()) {
                 String contentType = f.getContentType();

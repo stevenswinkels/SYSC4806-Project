@@ -17,9 +17,26 @@
         <nav class="site-nav">
             <a href="/" th:href="@{/}">Home</a>
             <a href="/apply" th:href="@{/apply}">Apply</a>
-            <a href="/admin" th:href="@{/admin}" th:if="${isAdmin}">Admin</a>
-            <a href="/professor/applicants" th:href="@{/professor/applicants}" th:if="${isProfessor}">My applicants</a>
             <a href="/login" th:href="@{/login}" th:unless="${signedIn}">Staff sign-in</a>
+            <details class="profile-menu" th:if="${signedIn and (isProfessor or isAdmin)}">
+                <summary class="profile-menu-trigger" aria-label="Open profile menu">
+                    <img class="profile-menu-avatar" th:src="@{${headerProfilePicture}}"
+                         th:alt="${isProfessor} ? 'Professor profile picture' : 'Administrator profile picture'">
+                    <span class="review-badge" th:if="${isProfessor and applicationsToReview > 0}"
+                          th:text="${applicationsToReview}"
+                          th:aria-label="'Applications to review: ' + ${applicationsToReview}">0</span>
+                </summary>
+                <div class="profile-menu-dropdown">
+                    <a th:if="${isProfessor}"
+                       th:href="@{/professor/{id}/profile/edit(id=${headerProfessorId})}">Edit profile</a>
+                    <a th:if="${isProfessor}" th:href="@{/professor/applicants}">View applicants</a>
+                    <a th:if="${isAdmin}" th:href="@{/admin}">Admin dashboard</a>
+                    <a th:if="${isAdmin}" th:href="@{/admin/applications}">Decisions</a>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit">Sign out</button>
+                    </form>
+                </div>
+            </details>
             <a href="/admin/applications" th:href="@{/admin/applications}" th:if="${isAdmin}">Decisions</a>
             <a href="/admin/deadlines" th:href="@{/admin/deadlines}" th:if="${isAdmin}">Deadlines</a>
             <form class="signout-form" th:if="${signedIn}" th:action="@{/logout}" method="post">

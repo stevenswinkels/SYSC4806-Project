@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -83,7 +84,7 @@ class ApplicantReviewServiceTest {
 
     @ParameterizedTest
     @EnumSource( value = ApplicationStatus.class, names = {"DONT_RECOMMEND", "RECOMMEND_NO_FUNDING",
-    "RECOMMEND_NO_SUPERVISION", "RECOMMEND_WITH_FUNDING"})
+            "RECOMMEND_NO_SUPERVISION", "RECOMMEND_WITH_FUNDING"})
     void correctVerdicts(ApplicationStatus status) {
         assertEquals(service.getVerdicts().size(), 4);
         assertTrue(service.getVerdicts().contains(status));
@@ -179,4 +180,12 @@ class ApplicantReviewServiceTest {
         Mockito.verifyNoInteractions(mailSender);
     }
 
+    @Test
+    void verdictSavesComment() {
+        service.assignVerdict(professor.getId(), 1L, ApplicationStatus.DONT_RECOMMEND, "needs more research experience");
+
+        ArgumentCaptor<Evaluation> saved = ArgumentCaptor.forClass(Evaluation.class);
+        Mockito.verify(evaluations).save(saved.capture());
+        assertEquals("needs more research experience", saved.getValue().getComment());
+    }
 }

@@ -3,9 +3,11 @@ package com.example.demo.controller;
 import com.example.demo.dto.ApplicantForm;
 import com.example.demo.model.Applicant;
 import com.example.demo.model.Professor;
+import com.example.demo.repository.ApplicantRepository;
 import com.example.demo.services.ApplicantService;
 import com.example.demo.services.DeadlinePassedException;
 import com.example.demo.services.DuplicateApplicationException;
+import com.example.demo.services.ProfessorAccess;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -33,6 +35,8 @@ class ApplicantControllerTest {
 
     @Autowired MockMvc mvc;
     @MockBean ApplicantService service;
+    @MockBean ApplicantRepository applicantRepository;
+    @MockBean ProfessorAccess professorAccess;
 
     @Test
     void getApplyShowsFormWithProfessors() throws Exception {
@@ -48,6 +52,26 @@ class ApplicantControllerTest {
                 .andExpect(model().attributeExists("form", "professors"))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Dr. Emmy Noether")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Applications close December 1, 2026 5:00 PM")));
+    }
+
+    @Test
+    void validPostWithoutPDF() throws Exception {
+        Applicant saved = new Applicant();
+        saved.setId(7L);
+        when(service.submit(any(ApplicantForm.class))).thenReturn(saved);
+        MockMultipartFile file1 = new MockMultipartFile(
+                "files",
+                "",
+                MediaType.APPLICATION_OCTET_STREAM_VALUE,
+                "".getBytes()
+        );
+        mvc.perform(multipart("/apply")
+                        .file(file1)
+                        .param("fullName", "Bhagya")
+                        .param("email", "bhagya@example.com")
+                        .param("desiredResearchField", "Robotics"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/apply/confirmation/7"));
     }
 
     @Test
